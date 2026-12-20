@@ -1,0 +1,5 @@
+google-genai
+python-dotenv
+requests
+python-docx
+reportlab==4.2.5  # pinned: reportlab>=5.0 dropped Python 3.9 support

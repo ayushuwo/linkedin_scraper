@@ -1,0 +1,325 @@
+html, body {
+  height: 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f3f2ef;
+  color: #1d1d1d;
+}
+
+.app {
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e2e0dc;
+}
+
+.header-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.icon-btn-only {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.icon-btn-only:hover:not(:disabled) {
+  background: #eaf2fb;
+  border-color: #d9d7d2;
+}
+
+.icon-btn-only:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.icon-btn-only:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.icon-btn-only.logged {
+  background: #eaf7f0;
+  border-color: #057642;
+}
+
+.icon-btn-only svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  color: #6b6b6b;
+}
+
+.icon-btn-only:hover:not(:disabled) svg {
+  color: #0a66c2;
+}
+
+header h1 {
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  color: #0a66c2;
+  letter-spacing: -0.01em;
+}
+
+.status {
+  font-size: 12px;
+  min-height: 16px;
+  color: #6b6b6b;
+  transition: color 0.15s ease;
+}
+
+.status.error {
+  color: #b23121;
+}
+
+.status.success {
+  color: #057642;
+}
+
+textarea {
+  flex: 1 1 auto;
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px;
+  border: 1px solid #d9d7d2;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #0a66c2;
+  box-shadow: 0 0 0 3px rgba(10, 102, 194, 0.12);
+}
+
+.attachments {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid #e2e0dc;
+  border-radius: 10px;
+}
+
+.attachments-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6b6b6b;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.attachments-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.attachment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 50px 8px 10px;
+  border: 1px solid #d9d7d2;
+  border-radius: 9px;
+  background: #fafafa;
+  cursor: grab;
+  user-select: none;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.attachment:hover {
+  border-color: #0a66c2;
+  background: #f2f8fd;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.attachment:active {
+  cursor: grabbing;
+}
+
+.attachment.dragging {
+  opacity: 0.5;
+}
+
+.attachment.not-ready {
+  opacity: 0.45;
+  cursor: progress;
+}
+
+/* Linked to a real file on disk (via the File System Access API) but it
+   still needs a click: either never linked, or Chrome needs the read
+   permission reconfirmed after a restart. Distinct from .not-ready, which
+   just means the bundled-copy fetch hasn't finished yet. */
+.attachment.needs-pick {
+  border-style: dashed;
+  cursor: pointer;
+}
+
+.attachment.needs-pick:hover {
+  border-color: #0a66c2;
+  background: #f2f8fd;
+}
+
+.attachment .attachment-icon {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.attachment .attachment-label {
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.attachment .attachment-label small {
+  color: #6b6b6b;
+  font-weight: 400;
+}
+
+.attachment-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 2px;
+}
+
+.attachment-icon-btn {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #6b6b6b;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.attachment-icon-btn:hover {
+  background: #e3effa;
+  color: #0a66c2;
+}
+
+.attachments-hint {
+  font-size: 11px;
+  color: #6b6b6b;
+  line-height: 1.4;
+}
+
+.btn {
+  flex: 0 0 auto;
+  border: none;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+}
+
+.btn.primary {
+  background: #0a66c2;
+  color: #fff;
+  box-shadow: 0 1px 2px rgba(10, 102, 194, 0.3);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: #004182;
+}
+
+.btn.secondary {
+  background: #fff;
+  color: #0a66c2;
+  border: 1px solid #0a66c2;
+}
+
+.btn.secondary:hover:not(:disabled) {
+  background: #eaf2fb;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  display: inline-block;
+  animation: spin 0.7s linear infinite;
+}
+
+/* The [hidden] attribute and .spinner's own display:inline-block have equal
+   specificity, so without this the later author rule above wins the cascade
+   and the spinner stays visible even while hidden is set. */
+.spinner[hidden] {
+  display: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#optimizeStatus {
+  text-align: center;
+}

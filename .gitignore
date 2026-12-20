@@ -1,0 +1,16 @@
+# Secrets
+gemini-api/.env
+
+# Python
+gemini-api/.venv/
+__pycache__/
+*.pyc
+
+# Personal documents (resume, cover letters, career reference)
+Resume/
+Cover Letter/
+Cover Letters/
+Ayush Sharma Career Reference.md
+
+# OS
+.DS_Store

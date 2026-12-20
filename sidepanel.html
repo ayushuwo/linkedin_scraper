@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>LinkedIn Job Scraper</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>LinkedIn Job Scraper</h1>
+      <div class="header-actions">
+        <button id="logJobBtn" class="icon-btn-only" type="button" disabled title="Log this job (title, company, date &amp; time) to your applications spreadsheet">➕</button>
+        <button id="copyLinkedInBtn" class="icon-btn-only" type="button" title="Copy your LinkedIn profile URL">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+        </button>
+        <button id="editLinkedInBtn" class="icon-btn-only" type="button" title="Edit your LinkedIn profile URL">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="status" class="status"></div>
+
+    <button id="scrapeBtn" class="btn primary">Scrape This Job</button>
+
+    <textarea id="output" rows="20" placeholder="Open a LinkedIn job posting in this window — it will scrape automatically as you browse." readonly></textarea>
+
+    <button id="copyBtn" class="btn secondary" disabled>Copy to Clipboard</button>
+
+    <div class="attachments">
+      <div class="attachments-title">Drag into LinkedIn</div>
+      <div class="attachments-grid">
+        <div class="attachment not-ready" draggable="true" data-key="resumePdf">
+          <span class="attachment-icon">📄</span>
+          <span class="attachment-label">Resume<br /><small>PDF</small></span>
+          <span class="attachment-actions">
+            <button class="attachment-icon-btn" draggable="false" data-key="resumePdf" data-action="download" type="button" title="Download (drag not working? drag this from your Downloads folder instead)" aria-label="Download Resume PDF">⬇</button>
+            <button class="attachment-icon-btn" draggable="false" data-key="resumePdf" data-action="open" type="button" title="Open in new tab" aria-label="Open Resume PDF in new tab">↗</button>
+          </span>
+        </div>
+        <div class="attachment not-ready" draggable="true" data-key="resumeDocx">
+          <span class="attachment-icon">📄</span>
+          <span class="attachment-label">Resume<br /><small>DOCX</small></span>
+          <span class="attachment-actions">
+            <button class="attachment-icon-btn" draggable="false" data-key="resumeDocx" data-action="download" type="button" title="Download (drag not working? drag this from your Downloads folder instead)" aria-label="Download Resume DOCX">⬇</button>
+            <button class="attachment-icon-btn" draggable="false" data-key="resumeDocx" data-action="open" type="button" title="Open in new tab" aria-label="Open Resume DOCX in new tab">↗</button>
+          </span>
+        </div>
+        <div class="attachment not-ready" draggable="true" data-key="coverPdf">
+          <span class="attachment-icon">📄</span>
+          <span class="attachment-label">Cover Letter<br /><small>PDF</small></span>
+          <span class="attachment-actions">
+            <button class="attachment-icon-btn" draggable="false" data-key="coverPdf" data-action="download" type="button" title="Download (drag not working? drag this from your Downloads folder instead)" aria-label="Download Cover Letter PDF">⬇</button>
+            <button class="attachment-icon-btn" draggable="false" data-key="coverPdf" data-action="open" type="button" title="Open in new tab" aria-label="Open Cover Letter PDF in new tab">↗</button>
+          </span>
+        </div>
+        <div class="attachment not-ready" draggable="true" data-key="coverDocx">
+          <span class="attachment-icon">📄</span>
+          <span class="attachment-label">Cover Letter<br /><small>DOCX</small></span>
+          <span class="attachment-actions">
+            <button class="attachment-icon-btn" draggable="false" data-key="coverDocx" data-action="download" type="button" title="Download (drag not working? drag this from your Downloads folder instead)" aria-label="Download Cover Letter DOCX">⬇</button>
+            <button class="attachment-icon-btn" draggable="false" data-key="coverDocx" data-action="open" type="button" title="Open in new tab" aria-label="Open Cover Letter DOCX in new tab">↗</button>
+          </span>
+        </div>
+      </div>
+      <div class="attachments-hint">Dashed chip? Click it once to link the real file on disk (you'll pick it from Finder) — that's what makes the drag actually attach. Still stuck? ⬇ downloads it so you can drag from Downloads instead.</div>
+    </div>
+
+    <button id="optimizeBtn" class="btn primary">
+      <span id="optimizeSpinner" class="spinner" hidden></span>
+      <span id="optimizeBtnLabel">Optimize Cover Letter</span>
+    </button>
+    <button id="copyPromptBtn" class="btn secondary" disabled>Copy API Prompt</button>
+    <div id="optimizeStatus" class="status"></div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
