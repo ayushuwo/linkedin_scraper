@@ -539,7 +539,7 @@ loadAttachments();
 // ---- Optimize Cover Letter ----
 //
 // The actual work (calling Gemini, rewriting the .docx, rotating history)
-// happens in gemini-api/cover_letter_server.py, since a side panel page can't
+// happens in server/cover_letter_server.py, since a side panel page can't
 // touch the filesystem or hold the Gemini API key. This just calls it.
 const PLACEHOLDER_OUTPUTS = new Set(["", "(not found)"]);
 
@@ -589,7 +589,7 @@ async function handleOptimizeClick() {
     if (err instanceof TypeError) {
       // fetch() throws a bare TypeError on a refused/unreachable connection.
       setOptimizeStatus(
-        "Can't reach the local cover letter server. Start it: cd gemini-api && source .venv/bin/activate && python cover_letter_server.py",
+        "Can't reach the local cover letter server. Start it: cd server && source .venv/bin/activate && python cover_letter_server.py",
         "error"
       );
     } else {
@@ -635,7 +635,7 @@ async function handleCopyPromptClick() {
   } catch (err) {
     if (err instanceof TypeError) {
       setOptimizeStatus(
-        "Can't reach the local cover letter server. Start it: cd gemini-api && source .venv/bin/activate && python cover_letter_server.py",
+        "Can't reach the local cover letter server. Start it: cd server && source .venv/bin/activate && python cover_letter_server.py",
         "error"
       );
     } else {

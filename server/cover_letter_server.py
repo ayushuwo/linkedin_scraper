@@ -9,7 +9,7 @@ cover letter into the existing .docx template, and keep a rotating history of
 the 5 most recent versions.
 
 Run it with:
-    cd gemini-api && source .venv/bin/activate && python cover_letter_server.py
+    cd server && source .venv/bin/activate && python cover_letter_server.py
 
 Then click "Optimize Cover Letter" in the side panel while it's running.
 """
@@ -39,7 +39,8 @@ PORT = 5877
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = SCRIPT_DIR.parent
-COVER_LETTER_DIR = PROJECT_DIR / "Cover Letter"
+EXTENSION_DIR = PROJECT_DIR / "extension"
+COVER_LETTER_DIR = EXTENSION_DIR / "Cover Letter"
 BASE_DOCX = COVER_LETTER_DIR / "_base" / "Ayush Sharma Cover Letter (Base).docx"
 ACTIVE_DOCX = COVER_LETTER_DIR / "Ayush Sharma Cover Letter.docx"
 ACTIVE_PDF = COVER_LETTER_DIR / "Ayush Sharma Cover Letter.pdf"

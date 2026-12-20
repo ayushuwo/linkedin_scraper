@@ -1,14 +1,14 @@
 # Secrets
-gemini-api/.env
+server/.env
 
 # Python
-gemini-api/.venv/
+server/.venv/
 __pycache__/
 *.pyc
 
 # Personal documents (resume, cover letters, career reference)
-Resume/
-Cover Letter/
+extension/Resume/
+extension/Cover Letter/
 Cover Letters/
 Ayush Sharma Career Reference.md
 
