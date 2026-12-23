@@ -8,8 +8,11 @@ const optimizeBtnLabel = document.getElementById("optimizeBtnLabel");
 const optimizeStatusEl = document.getElementById("optimizeStatus");
 const copyPromptBtn = document.getElementById("copyPromptBtn");
 const logJobBtn = document.getElementById("logJobBtn");
-const copyLinkedInBtn = document.getElementById("copyLinkedInBtn");
-const editLinkedInBtn = document.getElementById("editLinkedInBtn");
+const linksMenuBtn = document.getElementById("linksMenuBtn");
+const linksMenu = document.getElementById("linksMenu");
+const linksList = document.getElementById("linksList");
+const linksEmpty = document.getElementById("linksEmpty");
+const addLinkBtn = document.getElementById("addLinkBtn");
 
 const COVER_LETTER_SERVER = "http://127.0.0.1:5877";
 
@@ -809,30 +812,52 @@ async function handleLogJob() {
 
 logJobBtn.addEventListener("click", handleLogJob);
 
-// ---- Copy / Edit LinkedIn URL ----
+// ---- Copyable profile links (LinkedIn, GitHub, portfolio, etc.) ----
 //
-// Many application forms ask for the applicant's own LinkedIn profile link.
-// It's asked for once, via a prompt, and kept in chrome.storage.local so it
-// survives restarts; every later click on the copy icon just copies it
-// straight to the clipboard. The edit icon re-prompts on demand, in case the
-// URL ever needs to change.
-const LINKEDIN_URL_STORAGE_KEY = "linkedinProfileUrl";
+// Many application forms ask for links to the applicant's own profiles.
+// Each saved link is {id, label, url}, kept as an array in
+// chrome.storage.local so it survives restarts. The links button opens a
+// small menu listing them; clicking a row copies its URL to the clipboard,
+// and each row also has edit/delete icons. "+ Add link" prompts for a label
+// and URL and appends a new entry.
+const LINKS_STORAGE_KEY = "profileLinks";
+const LEGACY_LINKEDIN_URL_STORAGE_KEY = "linkedinProfileUrl";
 
-async function getStoredLinkedInUrl() {
-  const data = await chrome.storage.local.get(LINKEDIN_URL_STORAGE_KEY);
-  return data[LINKEDIN_URL_STORAGE_KEY] || "";
+async function getStoredLinks() {
+  const data = await chrome.storage.local.get([LINKS_STORAGE_KEY, LEGACY_LINKEDIN_URL_STORAGE_KEY]);
+  if (Array.isArray(data[LINKS_STORAGE_KEY])) {
+    return data[LINKS_STORAGE_KEY];
+  }
+
+  // Migrate the single LinkedIn URL this extension used to store.
+  const legacyUrl = data[LEGACY_LINKEDIN_URL_STORAGE_KEY];
+  const links = legacyUrl ? [{ id: crypto.randomUUID(), label: "LinkedIn", url: legacyUrl }] : [];
+  await chrome.storage.local.set({ [LINKS_STORAGE_KEY]: links });
+  if (legacyUrl) await chrome.storage.local.remove(LEGACY_LINKEDIN_URL_STORAGE_KEY);
+  return links;
 }
 
-async function promptForLinkedInUrl(existing) {
-  const input = window.prompt("Enter your LinkedIn profile URL:", existing || "https://www.linkedin.com/in/");
-  if (input == null) return null; // cancelled
-  const url = input.trim();
-  if (!/^https?:\/\/.*linkedin\.com\//i.test(url)) {
-    setStatus("That doesn't look like a LinkedIn URL — not saved.", "error");
+async function saveLinks(links) {
+  await chrome.storage.local.set({ [LINKS_STORAGE_KEY]: links });
+}
+
+function promptForLink(existing) {
+  const label = window.prompt("Label for this link (e.g. LinkedIn, GitHub, Portfolio):", existing?.label || "");
+  if (label == null) return null; // cancelled
+  if (!label.trim()) {
+    setStatus("A label is required — not saved.", "error");
     return null;
   }
-  await chrome.storage.local.set({ [LINKEDIN_URL_STORAGE_KEY]: url });
-  return url;
+
+  const input = window.prompt("URL:", existing?.url || "https://");
+  if (input == null) return null; // cancelled
+  const url = input.trim();
+  if (!/^https?:\/\/\S+/i.test(url)) {
+    setStatus("That doesn't look like a URL — not saved.", "error");
+    return null;
+  }
+
+  return { label: label.trim(), url };
 }
 
 async function copyTextToClipboard(text) {
@@ -851,35 +876,110 @@ async function copyTextToClipboard(text) {
   }
 }
 
-function updateLinkedInBtnTitle(url) {
-  copyLinkedInBtn.title = url ? `Copy your LinkedIn profile URL (${url})` : "Copy your LinkedIn profile URL";
-  editLinkedInBtn.title = url ? `Edit your LinkedIn profile URL (currently ${url})` : "Set your LinkedIn profile URL";
+function renderLinksMenu(links) {
+  linksList.innerHTML = "";
+  linksEmpty.hidden = links.length > 0;
+
+  for (const link of links) {
+    const row = document.createElement("div");
+    row.className = "link-row";
+    row.dataset.id = link.id;
+    row.title = `Copy ${link.url}`;
+
+    const text = document.createElement("div");
+    text.className = "link-row-text";
+    text.innerHTML = `<span class="link-row-label"></span><span class="link-row-url"></span>`;
+    text.querySelector(".link-row-label").textContent = link.label;
+    text.querySelector(".link-row-url").textContent = link.url;
+
+    const actions = document.createElement("div");
+    actions.className = "link-row-actions";
+    actions.innerHTML = `
+      <button class="link-row-btn" data-action="edit" type="button" title="Edit">✎</button>
+      <button class="link-row-btn" data-action="delete" type="button" title="Delete">✕</button>
+    `;
+
+    row.appendChild(text);
+    row.appendChild(actions);
+    linksList.appendChild(row);
+  }
 }
 
-async function handleCopyLinkedIn() {
-  let url = await getStoredLinkedInUrl();
+async function refreshLinksMenu() {
+  renderLinksMenu(await getStoredLinks());
+}
 
-  if (!url) {
-    url = await promptForLinkedInUrl(url);
-    if (!url) return;
-    updateLinkedInBtnTitle(url);
+function openLinksMenu() {
+  linksMenu.hidden = false;
+}
+
+function closeLinksMenu() {
+  linksMenu.hidden = true;
+}
+
+linksMenuBtn.addEventListener("click", async (e) => {
+  e.stopPropagation();
+  if (!linksMenu.hidden) {
+    closeLinksMenu();
+    return;
+  }
+  await refreshLinksMenu();
+  openLinksMenu();
+});
+
+document.addEventListener("click", (e) => {
+  if (!linksMenu.hidden && !linksMenu.contains(e.target) && e.target !== linksMenuBtn) {
+    closeLinksMenu();
+  }
+});
+
+addLinkBtn.addEventListener("click", async (e) => {
+  e.stopPropagation();
+  const added = promptForLink(null);
+  if (!added) return;
+
+  const links = await getStoredLinks();
+  links.push({ id: crypto.randomUUID(), ...added });
+  await saveLinks(links);
+  renderLinksMenu(links);
+  setStatus(`${added.label} link saved.`, "success");
+});
+
+linksList.addEventListener("click", async (e) => {
+  const actionBtn = e.target.closest(".link-row-btn");
+  const row = e.target.closest(".link-row");
+  if (!row) return;
+  e.stopPropagation();
+
+  const links = await getStoredLinks();
+  const link = links.find((l) => l.id === row.dataset.id);
+  if (!link) return;
+
+  if (!actionBtn) {
+    // Clicked the row itself (not an action icon): copy the URL.
+    await copyTextToClipboard(link.url);
+    setStatus(`${link.label} URL copied to clipboard!`, "success");
+    closeLinksMenu();
+    return;
   }
 
-  await copyTextToClipboard(url);
-  setStatus("LinkedIn URL copied to clipboard!", "success");
-}
+  if (actionBtn.dataset.action === "edit") {
+    const edited = promptForLink(link);
+    if (!edited) return;
+    link.label = edited.label;
+    link.url = edited.url;
+    await saveLinks(links);
+    renderLinksMenu(links);
+    setStatus(`${link.label} link saved.`, "success");
+  } else if (actionBtn.dataset.action === "delete") {
+    if (!window.confirm(`Delete the "${link.label}" link?`)) return;
+    const remaining = links.filter((l) => l.id !== link.id);
+    await saveLinks(remaining);
+    renderLinksMenu(remaining);
+    setStatus(`${link.label} link deleted.`, "success");
+  }
+});
 
-async function handleEditLinkedIn() {
-  const existing = await getStoredLinkedInUrl();
-  const url = await promptForLinkedInUrl(existing);
-  if (!url) return;
-  updateLinkedInBtnTitle(url);
-  setStatus("LinkedIn URL saved.", "success");
-}
-
-copyLinkedInBtn.addEventListener("click", handleCopyLinkedIn);
-editLinkedInBtn.addEventListener("click", handleEditLinkedIn);
-
-(async function initLinkedInButton() {
-  updateLinkedInBtnTitle(await getStoredLinkedInUrl());
+(async function initLinksMenu() {
+  await getStoredLinks(); // triggers migration from the legacy single-URL key, if needed
 })();

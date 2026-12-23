@@ -11,12 +11,16 @@
       <h1>LinkedIn Job Scraper</h1>
       <div class="header-actions">
         <button id="logJobBtn" class="icon-btn-only" type="button" disabled title="Log this job (title, company, date &amp; time) to your applications spreadsheet">➕</button>
-        <button id="copyLinkedInBtn" class="icon-btn-only" type="button" title="Copy your LinkedIn profile URL">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-        </button>
-        <button id="editLinkedInBtn" class="icon-btn-only" type="button" title="Edit your LinkedIn profile URL">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
-        </button>
+        <div class="links-menu-wrapper">
+          <button id="linksMenuBtn" class="icon-btn-only" type="button" title="Your links (LinkedIn, GitHub, portfolio, etc.)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+          </button>
+          <div id="linksMenu" class="links-menu" hidden>
+            <div id="linksList" class="links-list"></div>
+            <div class="links-empty" id="linksEmpty" hidden>No links saved yet.</div>
+            <button id="addLinkBtn" class="link-add-btn" type="button">+ Add link</button>
+          </div>
+        </div>
       </div>
     </header>
 
